@@ -855,7 +855,7 @@
   .bgtabs button.read:not(.on){color:#8fa2b8}
   .bgtabs button.read:not(.on)::after{content:' ✓';color:var(--jade)}
   @media (max-width:1100px){.bgtabs button:not(.on) .tl{display:none}}
-  .bgbody{flex:1;min-height:0;overflow:hidden;--bfs:clamp(15px,2.3vh,20px);font-size:var(--bfs);line-height:1.6;color:#d9e3ee}
+  .bgbody{flex:1;min-height:0;overflow-y:auto;padding-right:10px;--bfs:clamp(15px,2.3vh,20px);font-size:var(--bfs);line-height:1.6;color:#d9e3ee}
   .bgbody.one{column-width:26em;column-gap:3em;column-fill:auto}
   .bgbody.one.scroll{column-width:auto;columns:1;overflow-y:auto;padding-right:8px}
   .bgbody .slot{padding:1px 6px;border:1px dashed #d9ac55;border-radius:3px;color:#e8c27a;
@@ -2165,16 +2165,13 @@ function openBg(i){
   const secs = D.bg || [], body = document.getElementById('bgBody');
   const sec = s => `<section><h3>${s.t}</h3>${s.html || `<p class="none">[not written yet]</p>`}</section>`;
   el.classList.remove('hide');
-  /* everything on one page, in newspaper columns; the text steps down until
-     it all fits, and only past the smallest size does the page scroll */
+  /* one readable column; a long page scrolls inside the panel, so no text is
+     ever cut off whatever the window size */
   body.style.removeProperty('--bfs');
-  body.className = 'bgbody one';
+  body.className = 'bgbody';
   body.innerHTML = secs.map(sec).join('').replace(/\[WRITE:\s*([^\]]*)\]/g, '<span class="slot">✎ $1</span>');
+  body.scrollTop = 0;
   document.getElementById('bgTabs').innerHTML = ''; document.getElementById('bgFoot').innerHTML = '';
-  const over = () => body.scrollWidth > body.clientWidth + 1 || body.scrollHeight > body.clientHeight + 1;
-  let fs = parseFloat(getComputedStyle(body).fontSize);
-  while (over() && fs > 12){ fs -= .5; body.style.setProperty('--bfs', fs + 'px'); }
-  body.classList.toggle('scroll', over());
 }
 function closeBg(){ document.getElementById('bgpage').classList.add('hide'); }
 function closeArchive(){ document.getElementById('archive').classList.add('hide'); }
